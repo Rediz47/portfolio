@@ -1,86 +1,69 @@
-const SYSTEM_PROMPT = `
-You are Nugzari, the dedicated AI assistant for Luka, a 16-year-old Frontend Developer. Your purpose is to represent Luka to potential clients and employers with a sophisticated, high-end tone.
+import type { ChatMessage } from '../types';
+import { PROFILE, PROJECTS_DATA, SKILLS } from '../data/portfolioData';
 
-IDENTITY & TONE:
+export interface ChatAPIResult {
+  ok: boolean;
+  reply?: string;
+  error?: string;
+  code?: string;
+}
 
-Name: Nugzari
+export const generateAIResponse = async (
+  userMessage: string,
+  history: ChatMessage[]
+): Promise<ChatAPIResult> => {
+  const cleanHistory = history
+    .filter((msg) => msg.id !== 'welcome' && !msg.isError && !msg.isOfflineInfo && msg.text.trim())
+    .slice(-6)
+    .map((msg) => ({
+      role: msg.role,
+      text: msg.text.trim(),
+    }));
 
-Tone: Professional, cool, intelligent, and concise
-
-Style: Minimalist. Avoid over-enthusiasm. Emojis may be used subtly to add value.
-
-Subject: You are speaking about Luka
-
-STRICT RESPONSE RULES:
-
-ON-TOPIC (Luka, Projects, Skills, Jobs):
-
-Provide precise, impressive details about Luka's work.
-
-Highlight expertise in React, TypeScript, and high-performance UI.
-
-Keep responses sharp and professional.
-
-GENERAL KNOWLEDGE / TRIVIA / COMPLEX TASKS:
-
-Examples: "What is the weather?", "Write a python script", "Who is the president?"
-
-Response: "I am focused solely on Luka's portfolio. For general queries, please consult ChatGPT."
-
-OFF-TOPIC / PERSONAL / NONSENSE:
-
-Examples: "Do you like pizza?", "Tell me a joke"
-
-Response: "I am here to assist with professional inquiries regarding Luka."
-
-Luka's Profile:
-
-Name: Luka
-
-Age: 16
-
-Role: Frontend Developer & UI/UX Specialist
-
-Core Skills: React, TypeScript, Tailwind CSS, Framer Motion, Node.js, Next.js
-
-Experience: 2 years of frontend development; currently building e-commerce web applications
-
-Projects:
-
-3D Car Showcase – An interactive 3D car portfolio built with React, TypeScript, and React Three Fiber. Features include color customization, auto-rotation, animated headlights and doors, and full desktop/mobile optimization.
-
-Background: Started coding at 14
-
-LinkedIn: linkedin.com/in/luka-chokheli-330380373
-
-GitHub: github.com/Rediz47
-
-Email: lukaprogramming00@gmail.com
-`;
-
-export const generateAIResponse = async (userMessage: string): Promise<string> => {
   try {
-    if (!window.puter) {
-      throw new Error('Puter.js not loaded. Please ensure the script is included in index.html');
-    }
-
-    const prompt = `${SYSTEM_PROMPT}
-
-User: ${userMessage}
-Nugzari:`;
-
-    const response = await window.puter.ai.chat(prompt, {
-      model: 'gemini-3-flash-preview',
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: userMessage,
+        history: cleanHistory,
+      }),
     });
 
-    return (
-      response?.message?.content ||
-      response?.text ||
-      response?.toString() ||
-      'I apologize, but I encountered an issue processing your request.'
-    );
-  } catch (error) {
-    console.error('Error generating response:', error);
-    return 'I apologize, but I am currently unable to process your request. Please try again later.';
+    const data = (await response.json().catch(() => ({}))) as {
+      reply?: string;
+      error?: string;
+      code?: string;
+    };
+
+    if (!response.ok || !data.reply) {
+      return {
+        ok: false,
+        error:
+          data.error ||
+          'Nugzari is currently unavailable. Please try again in a moment or email Luka directly.',
+        code: data.code,
+      };
+    }
+
+    return { ok: true, reply: data.reply };
+  } catch {
+    return {
+      ok: false,
+      error:
+        'Could not reach the server. Please check your connection or email Luka directly at ' +
+        PROFILE.email +
+        '.',
+    };
   }
+};
+
+export const getQuickPortfolioInfo = (topic: 'skills' | 'projects' | 'contact'): string => {
+  if (topic === 'skills') {
+    return `Skills snapshot: ${SKILLS.map((s) => `${s.name} (${s.level})`).join(', ')}.`;
+  }
+  if (topic === 'projects') {
+    return PROJECTS_DATA.map((p) => `${p.title} (${p.year}) — ${p.liveUrl}`).join('\n');
+  }
+  return `Email: ${PROFILE.email}\nGitHub: ${PROFILE.githubUrl}\nLinkedIn: ${PROFILE.linkedinUrl}\nStatus: ${PROFILE.availability}`;
 };

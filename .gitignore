@@ -23,3 +23,6 @@ desktop.ini
 # Logs & temporary files
 *.log
 *.tmp
+
+# Internal workspace metadata
+.aistudio/

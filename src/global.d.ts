@@ -18,18 +18,7 @@ declare module '*.avif' {
   export default src;
 }
 
-interface PuterChatResponse {
-  message?: {
-    content?: string;
-  };
-  text?: string;
-  toString(): string;
-}
-
-interface Window {
-  puter?: {
-    ai: {
-      chat: (prompt: string, options?: { model?: string }) => Promise<PuterChatResponse>;
-    };
-  };
+declare module '*.webp' {
+  const src: string;
+  export default src;
 }

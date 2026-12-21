@@ -1,15 +1,14 @@
+import type { ProjectMeta } from './data/portfolioData';
+
 export interface ChatMessage {
   id: string;
   role: 'user' | 'model';
   text: string;
   timestamp: Date;
+  isError?: boolean;
+  isOfflineInfo?: boolean;
 }
 
-export interface Project {
-  id: number;
-  title: string;
-  description: string;
-  tech: string[];
+export interface Project extends ProjectMeta {
   image: string;
-  link: string;
 }

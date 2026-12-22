@@ -1,9 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Download, Mail, MapPin, X } from 'lucide-react';
+import { Download, Mail, MapPin, Printer, X } from 'lucide-react';
 import { PROFILE, PROJECTS_DATA, SKILLS, TIMELINE } from '../data/portfolioData';
 import { useLanguage } from '../context/LanguageContext';
-import { downloadResume } from '../utils/resume';
+import { downloadResume, printResumeAsPdf } from '../utils/resume';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 
 interface ResumeModalProps {
   isOpen: boolean;
@@ -12,21 +13,15 @@ interface ResumeModalProps {
 
 const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => {
   const { t } = useLanguage();
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
+  useModalAccessibility({
+    isOpen,
+    onClose,
+    containerRef: dialogRef,
+    initialFocusRef: closeButtonRef,
+  });
 
   return (
     <AnimatePresence>
@@ -46,6 +41,7 @@ const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => {
             onClick={onClose}
           />
           <motion.div
+            ref={dialogRef}
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
@@ -53,7 +49,7 @@ const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => {
             className="relative w-full max-w-2xl max-h-[calc(100dvh-2.5rem)] bg-[#e5e9f0] dark:bg-zinc-950 border border-slate-400/35 dark:border-white/10 rounded-3xl shadow-2xl overflow-hidden flex flex-col"
           >
             {/* Header */}
-            <div className="px-5 sm:px-7 py-4 border-b border-slate-400/25 dark:border-white/10 flex items-center justify-between gap-4 shrink-0 bg-[#d8dee8]/90 dark:bg-zinc-900/60">
+            <div className="px-5 sm:px-7 py-4 border-b border-slate-400/25 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0 bg-[#d8dee8]/90 dark:bg-zinc-900/60">
               <div className="min-w-0">
                 <h2
                   id="resume-modal-title"
@@ -66,13 +62,22 @@ const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => {
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={downloadResume}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
+                  onClick={printResumeAsPdf}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
                 >
-                  <Download size={15} />
+                  <Printer size={15} />
+                  {t.resume.printPdf}
+                </button>
+                <button
+                  type="button"
+                  onClick={downloadResume}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#e5e9f0] hover:bg-[#cfd5df] border border-slate-400/35 text-slate-900 dark:bg-white/10 dark:hover:bg-white/15 dark:border-white/10 dark:text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
+                >
+                  <Download size={14} />
                   {t.resume.downloadCv}
                 </button>
                 <button
+                  ref={closeButtonRef}
                   type="button"
                   onClick={onClose}
                   aria-label={t.resume.closeAria}

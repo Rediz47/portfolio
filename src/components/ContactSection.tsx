@@ -27,9 +27,12 @@ const ContactSection: React.FC<ContactSectionProps> = ({ id = 'contact', compact
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState('');
   const [copied, setCopied] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'sent' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'sent' | 'unavailable' | 'error'>(
+    'idle'
+  );
   const [feedback, setFeedback] = useState('');
   const [lastDraft, setLastDraft] = useState<{ name: string; email: string; message: string } | null>(
     null
@@ -49,6 +52,7 @@ const ContactSection: React.FC<ContactSectionProps> = ({ id = 'contact', compact
     event.preventDefault();
     if (status === 'submitting') return;
 
+    const draft = { name: name.trim(), email: email.trim(), message: message.trim() };
     setStatus('submitting');
     setFeedback('');
 
@@ -56,23 +60,35 @@ const ContactSection: React.FC<ContactSectionProps> = ({ id = 'contact', compact
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, message }),
+        body: JSON.stringify({ name: draft.name, email: draft.email, message: draft.message, website }),
       });
-      const data = (await response.json().catch(() => ({}))) as { error?: string; ok?: boolean };
+      const data = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        ok?: boolean;
+        code?: string;
+      };
 
       if (!response.ok) {
+        setLastDraft(draft);
+        if (data.code === 'CONTACT_NOT_CONFIGURED') {
+          setStatus('unavailable');
+          setFeedback(t.contact.notConfigured);
+          return;
+        }
         setStatus('error');
         setFeedback(data.error || t.contact.errorDefault);
         return;
       }
 
-      setLastDraft({ name: name.trim(), email: email.trim(), message: message.trim() });
+      setLastDraft(draft);
       setStatus('sent');
       setFeedback(t.contact.sent);
       setName('');
       setEmail('');
       setMessage('');
+      setWebsite('');
     } catch {
+      setLastDraft(draft);
       setStatus('error');
       setFeedback(t.contact.errorNetwork);
     }
@@ -232,6 +248,19 @@ const ContactSection: React.FC<ContactSectionProps> = ({ id = 'contact', compact
             >
               <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/70 dark:via-white/20 to-transparent" />
               <div className="space-y-4">
+                {/* Honeypot field to catch automated spam bots without affecting real visitors */}
+                <div className="sr-only" aria-hidden="true">
+                  <label htmlFor="contact-website">Website</label>
+                  <input
+                    id="contact-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                  />
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <label
@@ -299,16 +328,24 @@ const ContactSection: React.FC<ContactSectionProps> = ({ id = 'contact', compact
                   className={`p-3.5 rounded-xl text-sm border ${
                     status === 'sent'
                       ? 'bg-green-500/10 border-green-500/25 text-green-700 dark:text-green-300'
-                      : 'bg-red-500/10 border-red-500/25 text-red-700 dark:text-red-300'
+                      : status === 'unavailable'
+                        ? 'bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-200'
+                        : 'bg-red-500/10 border-red-500/25 text-red-700 dark:text-red-300'
                   }`}
                 >
                   <p>{feedback}</p>
-                  {status === 'sent' && (
+                  {(status === 'sent' || status === 'unavailable' || status === 'error') && (
                     <a
                       href={mailtoFallback}
-                      className="inline-block mt-1.5 text-xs underline underline-offset-2 text-green-800 hover:text-slate-900 dark:text-green-200 dark:hover:text-white"
+                      className={`inline-block mt-2 text-xs font-medium underline underline-offset-2 transition-colors ${
+                        status === 'sent'
+                          ? 'text-green-800 hover:text-slate-900 dark:text-green-200 dark:hover:text-white'
+                          : status === 'unavailable'
+                            ? 'text-amber-900 hover:text-slate-900 dark:text-amber-100 dark:hover:text-white'
+                            : 'text-red-800 hover:text-slate-900 dark:text-red-200 dark:hover:text-white'
+                      }`}
                     >
-                      {t.contact.openMailApp}
+                      {status === 'sent' ? t.contact.openMailApp : t.contact.sendViaEmailApp}
                     </a>
                   )}
                 </div>

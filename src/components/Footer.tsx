@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Github, Linkedin } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { PROFILE } from '../data/portfolioData';
 import { DividerDraw } from './ScrollReveal';
 
 const Footer: React.FC = () => {
@@ -28,7 +29,7 @@ const Footer: React.FC = () => {
         </div>
         <div className="flex items-center gap-2">
           <a
-            href="https://github.com/Rediz47"
+            href={PROFILE.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub profile"
@@ -37,7 +38,7 @@ const Footer: React.FC = () => {
             <Github size={20} />
           </a>
           <a
-            href="https://www.linkedin.com/in/luka-chokheli-330380373/"
+            href={PROFILE.linkedinUrl}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="LinkedIn profile"

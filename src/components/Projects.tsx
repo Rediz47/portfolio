@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, ExternalLink, Github } from 'lucide-react';
 import type { Project } from '../types';
-import { PROJECTS_DATA } from '../data/portfolioData';
+import { PROFILE, PROJECTS_DATA } from '../data/portfolioData';
 import { useLanguage } from '../context/LanguageContext';
 import { PROJECT_IMAGES } from '../utils/projectImages';
 import ProjectModal from './ProjectModal';
@@ -180,8 +180,16 @@ const Projects: React.FC = () => {
                       href={project.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      title={`View ${project.title} on GitHub`}
-                      aria-label={`View ${project.title} on GitHub`}
+                      title={
+                        project.githubUrl === PROFILE.githubUrl
+                          ? "View Luka's GitHub profile"
+                          : `View ${project.title} on GitHub`
+                      }
+                      aria-label={
+                        project.githubUrl === PROFILE.githubUrl
+                          ? "View Luka's GitHub profile"
+                          : `View ${project.title} on GitHub`
+                      }
                       className="w-9 h-9 flex items-center justify-center rounded-full bg-slate-400/20 hover:bg-slate-400/35 text-slate-800 dark:bg-white/[0.06] dark:hover:bg-white/[0.14] dark:text-zinc-200 border border-slate-400/25 dark:border-white/[0.08] transition-colors"
                     >
                       <Github size={16} />

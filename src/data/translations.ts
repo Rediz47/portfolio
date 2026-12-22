@@ -1,4 +1,22 @@
+import { PROJECTS_DATA } from './portfolioData';
+
 export type Language = 'en' | 'ka';
+
+const PROJECTS_LIST_LABEL = PROJECTS_DATA.map((p) => p.title).join(', ');
+
+const ENGLISH_PROJECTS_BY_SLUG: Record<string, LocalizedProjectCopy> = Object.fromEntries(
+  PROJECTS_DATA.map((project) => [
+    project.slug,
+    {
+      role: project.role,
+      description: project.description,
+      overview: project.overview,
+      challenge: project.challenge,
+      solution: project.solution,
+      highlights: project.highlights,
+    },
+  ])
+);
 
 export interface LocalizedProjectCopy {
   role: string;
@@ -92,6 +110,8 @@ export interface TranslationSchema {
     sending: string;
     sent: string;
     openMailApp: string;
+    sendViaEmailApp: string;
+    notConfigured: string;
     errorDefault: string;
     errorNetwork: string;
   };
@@ -101,6 +121,7 @@ export interface TranslationSchema {
     projects: string;
     journey: string;
     downloadCv: string;
+    printPdf: string;
     closeAria: string;
   };
   footer: {
@@ -233,76 +254,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       highlights: 'Key Highlights',
       liveDemo: 'Live Demo',
       stack: 'Stack',
-      bySlug: {
-        '3d-car-showcase': {
-          role: 'Frontend & 3D Developer',
-          description:
-            'Interactive 3D car portfolio featuring real-time color customization, auto-rotation, headlights toggle, and animated doors.',
-          overview:
-            'An interactive browser-based 3D showroom allowing visitors to inspect a vehicle from every angle with real-time paint customization and animated mechanical controls.',
-          challenge:
-            'Rendering a detailed 3D scene smoothly across both desktop GPUs and mobile devices without sluggish controls or cluttered UI.',
-          solution:
-            'Built responsive React Three Fiber camera controls, lightweight state-driven toggles for doors and headlights, and an unobtrusive HUD that keeps focus on the car.',
-          highlights: [
-            'Real-time car paint color switcher',
-            'Smooth auto-rotation and orbit camera controls',
-            'Animated doors and toggleable headlights',
-            'Responsive layout tuned for desktop and mobile',
-          ],
-        },
-        shuzebi: {
-          role: 'Frontend Developer & UI Designer',
-          description:
-            'A high-end e-commerce experience for premium sneakers featuring advanced animations, multi-language support, and modern UI.',
-          overview:
-            'Shuzebi is a modern sneaker storefront crafted for smooth browsing, expressive product presentation, and fast checkout flows across multiple languages.',
-          challenge:
-            'Delivering rich motion choreography and multi-language content while keeping page scrolling crisp and mobile navigation effortless.',
-          solution:
-            'Combined React, TypeScript, Framer Motion, and Lenis smooth scrolling with modular product cards and clean responsive breakpoints.',
-          highlights: [
-            'Smooth scroll and choreographed Framer Motion transitions',
-            'Multi-language storefront support',
-            'Modern sneaker catalog and responsive product views',
-            'Clean typography and dark luxury aesthetic',
-          ],
-        },
-        'shuzebi-admin': {
-          role: 'Frontend Developer',
-          description:
-            'A Shopify-style admin dashboard for a sneaker e-commerce brand featuring smooth animations, minimal design, and real-time management views.',
-          overview:
-            'The companion operations dashboard built for Shuzebi, giving store owners a clean interface to monitor performance charts, orders, and inventory.',
-          challenge:
-            'Presenting data-heavy e-commerce metrics and management controls in a way that stays calm, scannable, and responsive on smaller screens.',
-          solution:
-            'Structured modular dashboard widgets with Recharts visualizations, crisp Lucide iconography, and type-safe React state management.',
-          highlights: [
-            'Shopify-inspired clean admin interface',
-            'Interactive analytics charts powered by Recharts',
-            'Fast inventory and order overview workflows',
-            'Responsive sidebar and adaptive grid cards',
-          ],
-        },
-        visagex: {
-          role: 'Frontend Developer & UI Designer',
-          description:
-            'AI-powered face analysis web app decoding 468 facial landmarks to score proportions, symmetry, and structural harmony from 1–10.',
-          overview:
-            'Visage X is a sleek dark-mode AI face analysis interface built around neural landmark scanning, combining futuristic visual feedback with clear precision and symmetry metrics.',
-          challenge:
-            'Presenting AI facial analysis metrics, scan feedback, and methodology flows in a trustworthy, calm, high-contrast interface without visual clutter.',
-          solution:
-            'Designed a violet-to-cyan dark aesthetic with an interactive portrait scan frame, floating precision and symmetry badges, theme toggle, and clean multi-section navigation.',
-          highlights: [
-            'AI-powered 468 facial landmark harmony scoring (1–10)',
-            'Animated portrait scan frame with precision and symmetry readouts',
-            'Dark futuristic UI with violet-to-cyan accents and theme switch',
-            'Structured analyzer, methodology, pricing, and hub views',
-          ],
-        },
-      },
+      bySlug: ENGLISH_PROJECTS_BY_SLUG,
     },
     contact: {
       kicker: 'Get in Touch',
@@ -322,17 +274,21 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       replyHint: 'Typically replies within 24 hours.',
       send: 'Send Message',
       sending: 'Sending...',
-      sent: 'Thanks for reaching out! Your message has been received.',
+      sent: 'Thanks for reaching out! Your message has been sent.',
       openMailApp: 'Also open in your email app →',
+      sendViaEmailApp: 'Send via email app →',
+      notConfigured:
+        'Direct form delivery is not enabled yet on this deployment. Send your drafted message below using your email app so it reaches Luka directly.',
       errorDefault: 'Could not send message. Please check your details.',
-      errorNetwork: 'Network error. You can email Luka directly using the link on the left.',
+      errorNetwork: 'Network error. You can send your message directly using your email app below.',
     },
     resume: {
       summary: 'Summary',
       skills: 'Skills',
       projects: 'Selected Projects',
       journey: 'Journey',
-      downloadCv: 'Download CV',
+      downloadCv: 'Download HTML',
+      printPdf: 'Print / PDF',
       closeAria: 'Close CV preview',
     },
     footer: {
@@ -340,8 +296,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
     },
     chat: {
       subtitle: "Luka's Assistant",
-      welcome:
-        "Hi, I'm Nugzari — Luka's AI assistant. Ask me about his projects (3D Car Showcase, Shuzebi, Shuzebi Admin), skills, timeline, CV, or how to get in touch.",
+      welcome: `Hi, I'm Nugzari — Luka's AI assistant. Ask me about his projects (${PROJECTS_LIST_LABEL}), skills, timeline, CV, or how to get in touch.`,
       placeholder: 'Ask Nugzari...',
       thinking: 'Thinking...',
       unavailable: 'Assistant unavailable',
@@ -558,17 +513,21 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       replyHint: 'ჩვეულებრივ ვპასუხობ 24 საათში.',
       send: 'გაგზავნა',
       sending: 'იგზავნება...',
-      sent: 'მადლობა! თქვენი შეტყობინება მიღებულია.',
+      sent: 'მადლობა! თქვენი შეტყობინება გაიგზავნა.',
       openMailApp: 'გახსენით ელ-ფოსტის აპში →',
+      sendViaEmailApp: 'გაგზავნა ელ-ფოსტის აპით →',
+      notConfigured:
+        'ფორმის პირდაპირი გაგზავნა ამ გარემოში ჯერ არ არის ჩართული. გაგზავნეთ შეტყობინება ქვემოთ არსებული ღილაკით თქვენი ელ-ფოსტის აპიდან.',
       errorDefault: 'შეტყობინება ვერ გაიგზავნა. გთხოვთ გადაამოწმოთ მონაცემები.',
-      errorNetwork: 'კავშირის შეცდომა. შეგიძლიათ მომწეროთ პირდაპირ მითითებულ ელ-ფოსტაზე.',
+      errorNetwork: 'კავშირის შეცდომა. შეგიძლიათ გაგზავნოთ შეტყობინება ელ-ფოსტის აპით ქვემოთ.',
     },
     resume: {
       summary: 'მოკლე მიმოხილვა',
       skills: 'უნარები',
       projects: 'რჩეული პროექტები',
       journey: 'გამოცდილების გზა',
-      downloadCv: 'CV-ს ჩამოტვირთვა',
+      downloadCv: 'HTML',
+      printPdf: 'PDF / ბეჭდვა',
       closeAria: 'CV-ს დახურვა',
     },
     footer: {
@@ -576,8 +535,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
     },
     chat: {
       subtitle: 'ლუკას ასისტენტი',
-      welcome:
-        'გამარჯობა, მე ვარ ნუგზარი — ლუკას AI ასისტენტი. მკითხეთ მის პროექტებზე (3D Car Showcase, Shuzebi, Shuzebi Admin), უნარებზე, CV-ზე ან დაკავშირების შესახებ.',
+      welcome: `გამარჯობა, მე ვარ ნუგზარი — ლუკას AI ასისტენტი. მკითხეთ მის პროექტებზე (${PROJECTS_LIST_LABEL}), უნარებზე, CV-ზე ან დაკავშირების შესახებ.`,
       placeholder: 'ჰკითხე ნუგზარის...',
       thinking: 'ვფიქრობ...',
       unavailable: 'ასისტენტი მიუწვდომელია',

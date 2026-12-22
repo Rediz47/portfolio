@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Briefcase, Home, Mail, Menu, Moon, Snowflake, Sun, User, X } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import SnowOverlay from './SnowOverlay';
 
 interface NavItem {
@@ -32,6 +33,8 @@ const Navbar: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
   const [snowEnabled, setSnowEnabled] = useState(false);
   const location = useLocation();
+  const mobileShellRef = useRef<HTMLDivElement | null>(null);
+  const mobileToggleRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -47,22 +50,12 @@ const Navbar: React.FC = () => {
     setMobileOpen(false);
   }, [location.pathname]);
 
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setMobileOpen(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [mobileOpen]);
+  useModalAccessibility({
+    isOpen: mobileOpen,
+    onClose: () => setMobileOpen(false),
+    containerRef: mobileShellRef,
+    initialFocusRef: mobileToggleRef,
+  });
 
   return (
     <>
@@ -175,110 +168,120 @@ const Navbar: React.FC = () => {
         </motion.div>
       </div>
 
-      {/* Mobile Top Bar */}
-      <header className="md:hidden fixed top-0 left-0 w-full z-40 px-4 sm:px-6 h-16 flex justify-between items-center bg-[#e5e9f0]/92 dark:bg-background/90 backdrop-blur-md border-b border-slate-400/30 dark:border-white/5 transition-colors">
-        <NavLink
-          to="/"
-          className="text-xl font-bold tracking-tighter text-slate-900 dark:text-white uppercase whitespace-nowrap shrink-0"
-        >
-          Luka
-        </NavLink>
-        <div className="flex items-center gap-0.5">
-          <button
-            type="button"
-            onClick={toggleLanguage}
-            aria-label="Switch language"
-            className="h-10 px-2.5 flex items-center justify-center rounded-full text-xs font-bold text-slate-700 dark:text-zinc-300 hover:bg-slate-200/70 dark:hover:bg-white/10 transition-colors"
+      {/* Mobile Shell (header + overlay share focus-trap container when menu is open) */}
+      <div
+        ref={mobileShellRef}
+        className="md:hidden"
+        role={mobileOpen ? 'dialog' : undefined}
+        aria-modal={mobileOpen ? 'true' : undefined}
+        aria-label={mobileOpen ? 'Mobile navigation' : undefined}
+      >
+        {/* Mobile Top Bar */}
+        <header className="fixed top-0 left-0 w-full z-40 px-4 sm:px-6 h-16 flex justify-between items-center bg-[#e5e9f0]/92 dark:bg-background/90 backdrop-blur-md border-b border-slate-400/30 dark:border-white/5 transition-colors">
+          <NavLink
+            to="/"
+            className="text-xl font-bold tracking-tighter text-slate-900 dark:text-white uppercase whitespace-nowrap shrink-0"
           >
-            {language === 'en' ? 'KA' : 'EN'}
-          </button>
-          <button
-            type="button"
-            onClick={(e) => toggleTheme(e)}
-            aria-label={theme === 'dark' ? t.nav.toggleThemeLight : t.nav.toggleThemeDark}
-            className="relative w-10 h-10 flex items-center justify-center rounded-full text-slate-700 dark:text-zinc-300 hover:bg-slate-200/70 dark:hover:bg-white/10 transition-colors overflow-hidden"
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={theme}
-                initial={{ rotate: -120, scale: 0.4, opacity: 0 }}
-                animate={{ rotate: 0, scale: 1, opacity: 1 }}
-                exit={{ rotate: 120, scale: 0.4, opacity: 0 }}
-                transition={{ duration: 0.38, ease: [0.32, 0.72, 0, 1] }}
-                className="flex items-center justify-center"
-              >
-                {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-              </motion.span>
-            </AnimatePresence>
-          </button>
-          <button
-            type="button"
-            className="w-11 h-11 flex items-center justify-center rounded-full text-slate-700 dark:text-zinc-300 hover:bg-slate-200/70 dark:hover:bg-white/10 transition-colors"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label={mobileOpen ? t.nav.closeMenu : t.nav.openMenu}
-            aria-expanded={mobileOpen}
-          >
-            {mobileOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
-        </div>
-      </header>
-
-      {/* Mobile Menu Overlay */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-30 bg-[#cfd5df]/97 dark:bg-black/95 backdrop-blur-md pt-24 px-6 pb-10 md:hidden flex flex-col justify-between h-[100dvh]"
-          >
-            <nav aria-label="Mobile" className="flex flex-col gap-3">
-              {navItems.map((item, idx) => (
-                <motion.div
-                  key={item.path}
-                  initial={{ opacity: 0, x: -16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: idx * 0.05, duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            Luka
+          </NavLink>
+          <div className="flex items-center gap-0.5">
+            <button
+              type="button"
+              onClick={toggleLanguage}
+              aria-label="Switch language"
+              className="h-10 px-2.5 flex items-center justify-center rounded-full text-xs font-bold text-slate-700 dark:text-zinc-300 hover:bg-slate-200/70 dark:hover:bg-white/10 transition-colors"
+            >
+              {language === 'en' ? 'KA' : 'EN'}
+            </button>
+            <button
+              type="button"
+              onClick={(e) => toggleTheme(e)}
+              aria-label={theme === 'dark' ? t.nav.toggleThemeLight : t.nav.toggleThemeDark}
+              className="relative w-10 h-10 flex items-center justify-center rounded-full text-slate-700 dark:text-zinc-300 hover:bg-slate-200/70 dark:hover:bg-white/10 transition-colors overflow-hidden"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={theme}
+                  initial={{ rotate: -120, scale: 0.4, opacity: 0 }}
+                  animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                  exit={{ rotate: 120, scale: 0.4, opacity: 0 }}
+                  transition={{ duration: 0.38, ease: [0.32, 0.72, 0, 1] }}
+                  className="flex items-center justify-center"
                 >
-                  <NavLink
-                    to={item.path}
-                    onClick={() => setMobileOpen(false)}
-                    className={({ isActive }) =>
-                      `py-3 px-4 rounded-2xl text-2xl font-bold tracking-tight transition-colors flex items-center gap-4 ${
-                        isActive
-                          ? 'text-slate-900 bg-[#e5e9f0] border border-slate-400/35 dark:text-white dark:bg-white/10 dark:border-white/10'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-[#e5e9f0]/60 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/5'
-                      }`
-                    }
-                  >
-                    <span className="text-primary">{navIcons[item.key]}</span>
-                    {t.nav[item.key]}
-                  </NavLink>
-                </motion.div>
-              ))}
-            </nav>
+                  {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+                </motion.span>
+              </AnimatePresence>
+            </button>
+            <button
+              ref={mobileToggleRef}
+              type="button"
+              className="w-11 h-11 flex items-center justify-center rounded-full text-slate-700 dark:text-zinc-300 hover:bg-slate-200/70 dark:hover:bg-white/10 transition-colors"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-label={mobileOpen ? t.nav.closeMenu : t.nav.openMenu}
+              aria-expanded={mobileOpen}
+            >
+              {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+            </button>
+          </div>
+        </header>
 
-            <div className="flex items-center justify-between px-4">
-              <p className="text-xs text-slate-500 dark:text-zinc-500">
-                Luka · Frontend Developer
-              </p>
-              <button
-                type="button"
-                onClick={() => setSnowEnabled((prev) => !prev)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
-                  snowEnabled
-                    ? 'bg-primary/15 border-primary/30 text-primary'
-                    : 'bg-slate-100 border-slate-200 text-slate-600 dark:bg-white/5 dark:border-white/10 dark:text-zinc-400'
-                }`}
-              >
-                <Snowflake size={14} />
-                {t.nav.toggleSnow}
-              </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        {/* Mobile Menu Overlay */}
+        <AnimatePresence>
+          {mobileOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -16 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="fixed inset-0 z-30 bg-[#cfd5df]/97 dark:bg-black/95 backdrop-blur-md pt-24 px-6 pb-10 flex flex-col justify-between h-[100dvh]"
+            >
+              <nav aria-label="Mobile" className="flex flex-col gap-3">
+                {navItems.map((item, idx) => (
+                  <motion.div
+                    key={item.path}
+                    initial={{ opacity: 0, x: -16 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: idx * 0.05, duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <NavLink
+                      to={item.path}
+                      onClick={() => setMobileOpen(false)}
+                      className={({ isActive }) =>
+                        `py-3 px-4 rounded-2xl text-2xl font-bold tracking-tight transition-colors flex items-center gap-4 ${
+                          isActive
+                            ? 'text-slate-900 bg-[#e5e9f0] border border-slate-400/35 dark:text-white dark:bg-white/10 dark:border-white/10'
+                            : 'text-slate-600 hover:text-slate-900 hover:bg-[#e5e9f0]/60 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/5'
+                        }`
+                      }
+                    >
+                      <span className="text-primary">{navIcons[item.key]}</span>
+                      {t.nav[item.key]}
+                    </NavLink>
+                  </motion.div>
+                ))}
+              </nav>
+
+              <div className="flex items-center justify-between px-4">
+                <p className="text-xs text-slate-500 dark:text-zinc-500">
+                  Luka · Frontend Developer
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSnowEnabled((prev) => !prev)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                    snowEnabled
+                      ? 'bg-primary/15 border-primary/30 text-primary'
+                      : 'bg-slate-100 border-slate-200 text-slate-600 dark:bg-white/5 dark:border-white/10 dark:text-zinc-400'
+                  }`}
+                >
+                  <Snowflake size={14} />
+                  {t.nav.toggleSnow}
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </>
   );
 };

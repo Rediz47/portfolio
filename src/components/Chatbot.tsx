@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { AlertCircle, LoaderCircle, MessageSquare, Send, X } from 'lucide-react';
 import { generateAIResponse, getQuickPortfolioInfo } from '../services/ai';
 import { useLanguage } from '../context/LanguageContext';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import type { ChatMessage } from '../types';
 import { CHATBOT_AVATAR } from '../utils/projectImages';
 
@@ -120,7 +121,18 @@ const Chatbot: React.FC = () => {
   const [typingMessageId, setTypingMessageId] = useState<string | null>(null);
   const [typingText, setTypingText] = useState('');
   const messagesContainerRef = useRef<HTMLDivElement | null>(null);
+  const avatarDialogRef = useRef<HTMLDivElement | null>(null);
+  const avatarCloseButtonRef = useRef<HTMLButtonElement | null>(null);
+  const chatInputRef = useRef<HTMLInputElement | null>(null);
+  const chatToggleRef = useRef<HTMLButtonElement | null>(null);
   const typingTimeoutRef = useRef<number | null>(null);
+
+  useModalAccessibility({
+    isOpen: avatarPreviewOpen,
+    onClose: () => setAvatarPreviewOpen(false),
+    containerRef: avatarDialogRef,
+    initialFocusRef: avatarCloseButtonRef,
+  });
 
   useEffect(() => {
     const el = messagesContainerRef.current;
@@ -137,17 +149,19 @@ const Chatbot: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!isOpen && !avatarPreviewOpen) return;
+    if (!isOpen || avatarPreviewOpen) return;
+    const focusTimer = window.requestAnimationFrame(() => chatInputRef.current?.focus());
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      if (avatarPreviewOpen) {
-        setAvatarPreviewOpen(false);
-      } else {
+      if (event.key === 'Escape') {
         setIsOpen(false);
+        window.requestAnimationFrame(() => chatToggleRef.current?.focus());
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(focusTimer);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen, avatarPreviewOpen]);
 
   const typeOutMessage = useCallback((fullText: string, messageId: string) => {
@@ -260,6 +274,10 @@ const Chatbot: React.FC = () => {
               onClick={() => setAvatarPreviewOpen(false)}
             />
             <motion.div
+              ref={avatarDialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Nugzari assistant avatar preview"
               initial={{ opacity: 0, scale: 0.92, y: 8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.92, y: 8 }}
@@ -267,6 +285,7 @@ const Chatbot: React.FC = () => {
               className="relative"
             >
               <button
+                ref={avatarCloseButtonRef}
                 type="button"
                 onClick={() => setAvatarPreviewOpen(false)}
                 className="absolute -top-3 -right-3 w-10 h-10 rounded-full bg-white text-slate-900 border border-slate-200 hover:bg-slate-100 dark:bg-zinc-900 dark:border-white/15 dark:text-white dark:hover:bg-zinc-800 flex items-center justify-center transition-colors shadow-lg"
@@ -289,6 +308,8 @@ const Chatbot: React.FC = () => {
       <AnimatePresence>
         {isOpen && (
           <motion.div
+            role="dialog"
+            aria-label="Nugzari AI Assistant"
             initial={{ opacity: 0, scale: 0.94, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 16 }}
@@ -431,6 +452,7 @@ const Chatbot: React.FC = () => {
             <div className="p-3 border-t border-slate-400/25 dark:border-white/10 bg-[#d8dee8]/85 dark:bg-zinc-900/60 shrink-0">
               <form onSubmit={handleSubmit} className="flex gap-2 relative items-center">
                 <input
+                  ref={chatInputRef}
                   type="text"
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
@@ -454,6 +476,7 @@ const Chatbot: React.FC = () => {
 
       {/* Floating Toggle Button */}
       <motion.button
+        ref={chatToggleRef}
         type="button"
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.94 }}

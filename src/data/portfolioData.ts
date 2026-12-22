@@ -128,8 +128,8 @@ export const PROJECTS_DATA: ProjectMeta[] = [
     tech: ['React', 'Three.js', 'TypeScript'],
     imageKey: 'carShowcase',
     liveUrl: 'https://3d-car-web.netlify.app/',
-    githubUrl: 'https://github.com/Rediz47',
-    githubLabel: 'GitHub',
+    githubUrl: 'https://github.com/Rediz47/carsb',
+    githubLabel: 'Source Code',
   },
   {
     id: 2,
@@ -154,8 +154,8 @@ export const PROJECTS_DATA: ProjectMeta[] = [
     tech: ['React', 'TypeScript', 'Framer Motion', 'Lenis'],
     imageKey: 'shuzebi',
     liveUrl: 'https://shuzebi.netlify.app/',
-    githubUrl: 'https://github.com/Rediz47',
-    githubLabel: 'GitHub',
+    githubUrl: 'https://github.com/Rediz47/SHUZEBI',
+    githubLabel: 'Source Code',
   },
   {
     id: 3,
@@ -180,8 +180,8 @@ export const PROJECTS_DATA: ProjectMeta[] = [
     tech: ['React', 'TypeScript', 'Recharts', 'Lucide'],
     imageKey: 'panel',
     liveUrl: 'https://shuzebiadmin.netlify.app/',
-    githubUrl: 'https://github.com/Rediz47',
-    githubLabel: 'GitHub',
+    githubUrl: 'https://github.com/Rediz47/shuzebi-admin',
+    githubLabel: 'Source Code',
   },
   {
     id: 4,
@@ -206,26 +206,34 @@ export const PROJECTS_DATA: ProjectMeta[] = [
     tech: ['React', 'TypeScript', 'Tailwind CSS', 'Framer Motion'],
     imageKey: 'visagex',
     liveUrl: 'https://visagex.online/',
-    githubUrl: 'https://github.com/Rediz47',
-    githubLabel: 'GitHub',
+    githubUrl: 'https://github.com/Rediz47/VisageX',
+    githubLabel: 'Source Code',
   },
 ];
+
+const escapeHtml = (value: string): string =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 
 export const buildResumeHtml = (): string => {
   const skillsRows = SKILLS.map(
     (s) =>
-      `<li><strong>${s.name}</strong> — ${s.level} (${s.category})</li>`
+      `<li><strong>${escapeHtml(s.name)}</strong> — ${escapeHtml(s.level)} (${escapeHtml(s.category)})</li>`
   ).join('\n');
 
   const projectsHtml = PROJECTS_DATA.map(
     (p) => `
       <div class="item">
         <div class="item-head">
-          <h3>${p.title}</h3>
-          <span>${p.year} · ${p.role}</span>
+          <h3>${escapeHtml(p.title)}</h3>
+          <span>${escapeHtml(p.year)} · ${escapeHtml(p.role)}</span>
         </div>
-        <p>${p.overview}</p>
-        <p class="meta">Tech: ${p.tech.join(', ')}${p.liveUrl ? ` · <a href="${p.liveUrl}">Live Demo</a>` : ''}</p>
+        <p>${escapeHtml(p.overview)}</p>
+        <p class="meta">Tech: ${escapeHtml(p.tech.join(', '))}${p.liveUrl ? ` · <a href="${escapeHtml(p.liveUrl)}">Live Demo</a>` : ''}</p>
       </div>`
   ).join('\n');
 
@@ -233,10 +241,10 @@ export const buildResumeHtml = (): string => {
     (t) => `
       <div class="item">
         <div class="item-head">
-          <h3>${t.title}</h3>
-          <span>${t.year} (${t.age})</span>
+          <h3>${escapeHtml(t.title)}</h3>
+          <span>${escapeHtml(t.year)} (${escapeHtml(t.age)})</span>
         </div>
-        <p>${t.description}</p>
+        <p>${escapeHtml(t.description)}</p>
       </div>`
   ).join('\n');
 
@@ -245,7 +253,7 @@ export const buildResumeHtml = (): string => {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${PROFILE.name} — CV</title>
+  <title>${escapeHtml(PROFILE.name)} — CV</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -264,7 +272,7 @@ export const buildResumeHtml = (): string => {
     .contact a { color: #4f46e5; text-decoration: none; }
     section { margin-bottom: 24px; }
     h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: #4f46e5; margin: 0 0 10px; }
-    .item { margin-bottom: 14px; }
+    .item { margin-bottom: 14px; break-inside: avoid; }
     .item-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
     .item-head h3 { margin: 0; font-size: 15px; }
     .item-head span { font-size: 12px; color: #6b7280; }
@@ -272,24 +280,28 @@ export const buildResumeHtml = (): string => {
     .meta { font-size: 12px; color: #6b7280; }
     .meta a { color: #4f46e5; text-decoration: none; }
     ul.skills { columns: 2; padding-left: 18px; margin: 0; font-size: 14px; }
+    @page { margin: 14mm; }
     @media (max-width: 560px) { ul.skills { columns: 1; } }
-    @media print { body { padding: 18px; } }
+    @media print {
+      body { padding: 0; max-width: none; }
+      a { color: #4f46e5 !important; }
+    }
   </style>
 </head>
 <body>
   <header>
-    <h1>${PROFILE.name}</h1>
-    <p class="subtitle">${PROFILE.role} · ${PROFILE.location}</p>
+    <h1>${escapeHtml(PROFILE.name)}</h1>
+    <p class="subtitle">${escapeHtml(PROFILE.role)} · ${escapeHtml(PROFILE.location)}</p>
     <div class="contact">
-      <a href="mailto:${PROFILE.email}">${PROFILE.email}</a>
-      <a href="${PROFILE.githubUrl}">${PROFILE.githubHandle}</a>
-      <a href="${PROFILE.linkedinUrl}">${PROFILE.linkedinHandle}</a>
+      <a href="mailto:${escapeHtml(PROFILE.email)}">${escapeHtml(PROFILE.email)}</a>
+      <a href="${escapeHtml(PROFILE.githubUrl)}">${escapeHtml(PROFILE.githubHandle)}</a>
+      <a href="${escapeHtml(PROFILE.linkedinUrl)}">${escapeHtml(PROFILE.linkedinHandle)}</a>
     </div>
   </header>
 
   <section>
     <h2>Profile</h2>
-    <p>${PROFILE.bio}</p>
+    <p>${escapeHtml(PROFILE.bio)}</p>
   </section>
 
   <section>

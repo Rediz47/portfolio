@@ -1,8 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, ExternalLink, Github, X } from 'lucide-react';
 import type { Project } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 
 interface ProjectModalProps {
   project: Project | null;
@@ -11,21 +12,15 @@ interface ProjectModalProps {
 
 const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
   const { t } = useLanguage();
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
-  useEffect(() => {
-    if (!project) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [project, onClose]);
+  useModalAccessibility({
+    isOpen: Boolean(project),
+    onClose,
+    containerRef: dialogRef,
+    initialFocusRef: closeButtonRef,
+  });
 
   return (
     <AnimatePresence>
@@ -45,6 +40,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
             onClick={onClose}
           />
           <motion.div
+            ref={dialogRef}
             initial={{ opacity: 0, scale: 0.95, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 14 }}
@@ -53,6 +49,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
           >
             {/* Close Button */}
             <button
+              ref={closeButtonRef}
               type="button"
               onClick={onClose}
               aria-label="Close case study"

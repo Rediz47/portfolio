@@ -2,223 +2,113 @@ import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { GoogleGenAI } from '@google/genai';
-import { buildNugzariSystemInstruction } from './src/data/portfolioData.ts';
+import { handleChatRequest } from './server/chat.js';
+import { handleContactRequest } from './server/contact.js';
+import { SECURITY_HEADERS } from './server/http.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Load local .env if present (production hosts inject env vars directly)
+const projectRoot =
+  path.basename(__dirname) === 'dist-server' ? path.resolve(__dirname, '..') : __dirname;
+const envPath = path.join(projectRoot, '.env');
+if (fs.existsSync(envPath) && typeof process.loadEnvFile === 'function') {
+  try {
+    process.loadEnvFile(envPath);
+  } catch {
+    // Ignore malformed optional .env
+  }
+}
+
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
-const isProd = process.env.NODE_ENV === 'production';
+const isProd =
+  process.env.NODE_ENV === 'production' ||
+  (process.env.NODE_ENV !== 'development' && path.basename(__dirname) === 'dist-server');
 
-interface HistoryTurn {
-  role: 'user' | 'model';
-  text: string;
-}
-
-interface ContactSubmission {
-  id: string;
-  name: string;
-  email: string;
-  message: string;
-  createdAt: string;
-}
-
-const recentSubmissions: ContactSubmission[] = [];
-const MAX_SUBMISSIONS = 100;
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const getGeminiClient = (): GoogleGenAI | null => {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) return null;
-  return new GoogleGenAI({ apiKey });
-};
-
-const extractErrorInfo = (err: unknown): { status: number; message: string } => {
-  const maybeErr = err as { status?: number; code?: number; message?: string };
-  const status = Number(maybeErr?.status ?? maybeErr?.code ?? 500);
-  const rawMessage = String(maybeErr?.message ?? '');
-
-  if (status === 400 && /API_KEY_INVALID|api key/i.test(rawMessage)) {
-    return {
-      status: 400,
-      message: 'The configured Gemini API key appears invalid. Please check it in Settings > Secrets.',
-    };
-  }
-  if (status === 403 || /PERMISSION_DENIED/i.test(rawMessage)) {
-    return {
-      status: 403,
-      message: 'Gemini API access was denied. Please check your API key in Settings > Secrets.',
-    };
-  }
-  if (status === 429 || /RESOURCE_EXHAUSTED|quota/i.test(rawMessage)) {
-    return {
-      status: 429,
-      message: 'Nugzari hit a temporary rate limit. Please try again shortly.',
-    };
-  }
-  return {
-    status: status >= 400 && status < 600 ? status : 500,
-    message: 'Unable to reach Nugzari right now. Please try again in a moment.',
-  };
-};
-
-const runGeminiChat = async (
-  ai: GoogleGenAI,
-  message: string,
-  history: HistoryTurn[]
-): Promise<string> => {
-  const inputSteps: Array<
-    | { type: 'user_input'; content: Array<{ type: 'text'; text: string }> }
-    | { type: 'model_output'; content: Array<{ type: 'text'; text: string }> }
-  > = [];
-
-  for (const turn of history) {
-    if (turn.role === 'user') {
-      inputSteps.push({ type: 'user_input', content: [{ type: 'text', text: turn.text }] });
-    } else {
-      inputSteps.push({ type: 'model_output', content: [{ type: 'text', text: turn.text }] });
+const applyResult = (
+  res: express.Response,
+  result: { status: number; body: Record<string, unknown>; headers?: Record<string, string> }
+) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (result.headers) {
+    for (const [key, value] of Object.entries(result.headers)) {
+      res.setHeader(key, value);
     }
   }
-  inputSteps.push({ type: 'user_input', content: [{ type: 'text', text: message }] });
-
-  const inputPayload = inputSteps.length === 1 ? message : inputSteps;
-
-  let lastError: unknown;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const interaction = await ai.interactions.create({
-        model: 'gemini-helium',
-        input: inputPayload,
-        system_instruction: buildNugzariSystemInstruction(),
-        generation_config: { thinking_level: 'low' },
-        store: false,
-      });
-
-      const reply = interaction.output_text?.trim();
-      if (!reply) {
-        throw new Error('Empty response from Gemini');
-      }
-      return reply;
-    } catch (err) {
-      lastError = err;
-      const maybeStatus = Number((err as { status?: number })?.status ?? 500);
-      if (attempt === 0 && (maybeStatus >= 500 || !maybeStatus)) {
-        await new Promise((resolve) => setTimeout(resolve, 400));
-        continue;
-      }
-      throw err;
-    }
-  }
-  throw lastError;
+  res.status(result.status).json(result.body);
 };
 
 async function createServer() {
   const app = express();
   app.disable('x-powered-by');
-  app.use(express.json({ limit: '64kb' }));
+
+  const trustProxyRaw = process.env.TRUST_PROXY?.trim();
+  if (trustProxyRaw) {
+    const numericProxy = Number(trustProxyRaw);
+    app.set('trust proxy', Number.isFinite(numericProxy) ? numericProxy : trustProxyRaw);
+  }
 
   app.use((_req, res, next) => {
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
+      res.setHeader(key, value);
+    }
     next();
   });
 
+  app.use('/api', express.json({ limit: '64kb' }));
+
+  app.use(
+    '/api',
+    (err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+      if (!err || typeof err !== 'object') {
+        next();
+        return;
+      }
+      const maybeErr = err as { type?: string; status?: number };
+      if (maybeErr.type === 'entity.too.large') {
+        res.status(413).json({ error: 'Request payload too large.', code: 'PAYLOAD_TOO_LARGE' });
+        return;
+      }
+      if (maybeErr.status === 400 && maybeErr.type === 'entity.parse.failed') {
+        res.status(400).json({ error: 'Invalid JSON request body.', code: 'INVALID_JSON' });
+        return;
+      }
+      next(err);
+    }
+  );
+
   app.post('/api/chat', async (req, res) => {
-    const rawMessage = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
-    if (!rawMessage) {
-      res.status(400).json({ error: 'Please enter a message.' });
-      return;
-    }
-    if (rawMessage.length > 1000) {
-      res.status(400).json({ error: 'Message is too long (max 1000 characters).' });
-      return;
-    }
-
-    const ai = getGeminiClient();
-    if (!ai) {
-      res.status(503).json({
-        error:
-          'Live AI chat is not configured yet. Add GEMINI_API_KEY in Settings > Secrets, or use the quick info buttons below.',
-        code: 'MISSING_API_KEY',
-      });
-      return;
-    }
-
-    const rawHistory = Array.isArray(req.body?.history) ? req.body.history : [];
-    const history: HistoryTurn[] = rawHistory
-      .filter(
-        (item: unknown): item is HistoryTurn =>
-          typeof item === 'object' &&
-          item !== null &&
-          ((item as HistoryTurn).role === 'user' || (item as HistoryTurn).role === 'model') &&
-          typeof (item as HistoryTurn).text === 'string' &&
-          (item as HistoryTurn).text.trim().length > 0
-      )
-      .slice(-6)
-      .map((item: HistoryTurn) => ({
-        role: item.role,
-        text: item.text.trim().slice(0, 800),
-      }));
-
-    try {
-      const reply = await runGeminiChat(ai, rawMessage, history);
-      res.json({ reply });
-    } catch (err) {
-      console.error('[api/chat] Gemini error:', err instanceof Error ? err.message : err);
-      const info = extractErrorInfo(err);
-      res.status(info.status).json({ error: info.message });
-    }
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    const result = await handleChatRequest(req.body, clientIp);
+    applyResult(res, result);
   });
 
-  app.post('/api/contact', (req, res) => {
-    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
-    const email = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
-    const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
-
-    if (name.length < 2 || name.length > 80) {
-      res.status(400).json({ error: 'Please enter your name (2–80 characters).' });
-      return;
-    }
-    if (!EMAIL_REGEX.test(email) || email.length > 120) {
-      res.status(400).json({ error: 'Please enter a valid email address.' });
-      return;
-    }
-    if (message.length < 10 || message.length > 2000) {
-      res.status(400).json({ error: 'Please enter a message (10–2000 characters).' });
-      return;
-    }
-
-    const entry: ContactSubmission = {
-      id: `msg_${Date.now().toString(36)}`,
-      name,
-      email,
-      message,
-      createdAt: new Date().toISOString(),
-    };
-    recentSubmissions.push(entry);
-    if (recentSubmissions.length > MAX_SUBMISSIONS) {
-      recentSubmissions.shift();
-    }
-
-    res.status(201).json({ ok: true, id: entry.id });
+  app.post('/api/contact', async (req, res) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    const result = await handleContactRequest(req.body, clientIp);
+    applyResult(res, result);
   });
 
   app.use('/api', (_req, res) => {
-    res.status(404).json({ error: 'API route not found.' });
+    res.status(404).json({ error: 'API route not found.', code: 'NOT_FOUND' });
   });
 
   if (isProd) {
-    const distPath = path.resolve(__dirname, 'dist');
+    const distPath =
+      path.basename(__dirname) === 'dist-server'
+        ? path.resolve(__dirname, '..', 'dist')
+        : path.resolve(__dirname, 'dist');
     const indexPath = path.join(distPath, 'index.html');
-    app.use(express.static(distPath));
+    app.use(express.static(distPath, { maxAge: '1h', index: false }));
     app.use((req, res, next) => {
       if (req.method !== 'GET') {
         next();
         return;
       }
       if (fs.existsSync(indexPath)) {
+        res.setHeader('Cache-Control', 'no-cache');
         res.sendFile(indexPath);
       } else {
         res.status(503).send('Application build not found.');

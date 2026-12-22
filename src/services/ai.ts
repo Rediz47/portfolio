@@ -63,7 +63,9 @@ export const getQuickPortfolioInfo = (topic: 'skills' | 'projects' | 'contact'):
     return `Skills snapshot: ${SKILLS.map((s) => `${s.name} (${s.level})`).join(', ')}.`;
   }
   if (topic === 'projects') {
-    return PROJECTS_DATA.map((p) => `${p.title} (${p.year}) — ${p.liveUrl}`).join('\n');
+    return PROJECTS_DATA.map((p) =>
+      p.liveUrl ? `${p.title} (${p.year}) — ${p.liveUrl}` : `${p.title} (${p.year})`
+    ).join('\n');
   }
   return `Email: ${PROFILE.email}\nGitHub: ${PROFILE.githubUrl}\nLinkedIn: ${PROFILE.linkedinUrl}\nStatus: ${PROFILE.availability}`;
 };

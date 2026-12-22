@@ -4,6 +4,7 @@ node_modules/
 # Build output
 dist/
 dist-ssr/
+dist-server/
 
 # OS files
 .DS_Store
@@ -19,10 +20,8 @@ desktop.ini
 # Environment & secrets
 .env
 .env.*
+!.env.example
 
 # Logs & temporary files
 *.log
 *.tmp
-
-# Internal workspace metadata
-.aistudio/

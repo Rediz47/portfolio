@@ -1,0 +1,124 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg: #cfd5df;
+    --surface: #dce1ea;
+    --ink: #0f172a;
+    --muted: #3c4a60;
+    --scrollbar-track: #c4cbd8;
+    --scrollbar-thumb: #8f9bb0;
+    --scrollbar-thumb-hover: #717f96;
+  }
+
+  html.dark {
+    --bg: #0a0a0a;
+    --surface: #121212;
+    --ink: #ffffff;
+    --muted: #a1a1aa;
+    --scrollbar-track: #0a0a0a;
+    --scrollbar-thumb: #333333;
+    --scrollbar-thumb-hover: #555555;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    background-color: var(--bg);
+    color: var(--ink);
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    overflow-x: clip;
+    min-height: 100svh;
+    transition:
+      background-color 620ms cubic-bezier(0.32, 0.72, 0, 1),
+      color 620ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  will-change: clip-path, opacity;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition: none !important;
+}
+
+.animation-delay-2000 {
+  animation-delay: 2s;
+}
+
+.animate-blob,
+.animate-marquee {
+  will-change: transform;
+}
+
+@keyframes bounceSoft {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 6px, 0);
+  }
+}
+
+.animate-bounce-soft {
+  animation: bounceSoft 1.7s ease-in-out infinite;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+.writing-vertical-rl {
+  writing-mode: vertical-rl;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-blob,
+  .animate-marquee,
+  .animate-bounce-soft,
+  .animate-pulse,
+  .animate-spin {
+    animation: none !important;
+  }
+}

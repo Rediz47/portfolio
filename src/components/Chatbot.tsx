@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { AlertCircle, LoaderCircle, MessageSquare, Send, X } from 'lucide-react';
 import { generateAIResponse, getQuickPortfolioInfo } from '../services/ai';
 import { useLanguage } from '../context/LanguageContext';
-import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import type { ChatMessage } from '../types';
 import { CHATBOT_AVATAR } from '../utils/projectImages';
 
@@ -121,18 +120,7 @@ const Chatbot: React.FC = () => {
   const [typingMessageId, setTypingMessageId] = useState<string | null>(null);
   const [typingText, setTypingText] = useState('');
   const messagesContainerRef = useRef<HTMLDivElement | null>(null);
-  const avatarDialogRef = useRef<HTMLDivElement | null>(null);
-  const avatarCloseButtonRef = useRef<HTMLButtonElement | null>(null);
-  const chatInputRef = useRef<HTMLInputElement | null>(null);
-  const chatToggleRef = useRef<HTMLButtonElement | null>(null);
   const typingTimeoutRef = useRef<number | null>(null);
-
-  useModalAccessibility({
-    isOpen: avatarPreviewOpen,
-    onClose: () => setAvatarPreviewOpen(false),
-    containerRef: avatarDialogRef,
-    initialFocusRef: avatarCloseButtonRef,
-  });
 
   useEffect(() => {
     const el = messagesContainerRef.current;
@@ -149,19 +137,17 @@ const Chatbot: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!isOpen || avatarPreviewOpen) return;
-    const focusTimer = window.requestAnimationFrame(() => chatInputRef.current?.focus());
+    if (!isOpen && !avatarPreviewOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key !== 'Escape') return;
+      if (avatarPreviewOpen) {
+        setAvatarPreviewOpen(false);
+      } else {
         setIsOpen(false);
-        window.requestAnimationFrame(() => chatToggleRef.current?.focus());
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.cancelAnimationFrame(focusTimer);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, avatarPreviewOpen]);
 
   const typeOutMessage = useCallback((fullText: string, messageId: string) => {
@@ -258,7 +244,7 @@ const Chatbot: React.FC = () => {
   const lastMessage = messages[messages.length - 1];
 
   return (
-    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end">
+    <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-3 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end">
       {/* Avatar Preview Modal */}
       <AnimatePresence>
         {avatarPreviewOpen && (
@@ -274,10 +260,6 @@ const Chatbot: React.FC = () => {
               onClick={() => setAvatarPreviewOpen(false)}
             />
             <motion.div
-              ref={avatarDialogRef}
-              role="dialog"
-              aria-modal="true"
-              aria-label="Nugzari assistant avatar preview"
               initial={{ opacity: 0, scale: 0.92, y: 8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.92, y: 8 }}
@@ -285,7 +267,6 @@ const Chatbot: React.FC = () => {
               className="relative"
             >
               <button
-                ref={avatarCloseButtonRef}
                 type="button"
                 onClick={() => setAvatarPreviewOpen(false)}
                 className="absolute -top-3 -right-3 w-10 h-10 rounded-full bg-white text-slate-900 border border-slate-200 hover:bg-slate-100 dark:bg-zinc-900 dark:border-white/15 dark:text-white dark:hover:bg-zinc-800 flex items-center justify-center transition-colors shadow-lg"
@@ -308,14 +289,12 @@ const Chatbot: React.FC = () => {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            role="dialog"
-            aria-label="Nugzari AI Assistant"
             initial={{ opacity: 0, scale: 0.94, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 16 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             style={{ transformOrigin: 'bottom right' }}
-            className="relative mb-3 sm:mb-4 w-[calc(100vw-2rem)] max-w-[400px] h-[min(540px,calc(100dvh-6.5rem))] bg-[#e5e9f0]/97 dark:bg-zinc-950/92 backdrop-blur-md border border-slate-400/35 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col"
+            className="relative mb-3 sm:mb-4 w-[calc(100vw-2rem)] max-w-[400px] h-[min(520px,calc(100dvh-5.75rem))] bg-[#e5e9f0] dark:bg-zinc-950 sm:bg-[#e5e9f0]/97 sm:dark:bg-zinc-950/92 sm:backdrop-blur-md border border-slate-400/35 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col"
           >
             {/* Header */}
             <div className="px-4 py-3.5 bg-gradient-to-r from-[#d8dee8] to-[#e5e9f0] dark:from-zinc-900 dark:to-black border-b border-slate-400/25 dark:border-white/10 flex justify-between items-center shrink-0">
@@ -337,7 +316,7 @@ const Chatbot: React.FC = () => {
                   <h3 className="font-bold text-slate-900 dark:text-white text-sm tracking-wide truncate">
                     Nugzari
                   </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 truncate">
+                  <p className="text-xs text-slate-700 dark:text-zinc-300 truncate">
                     {t.chat.subtitle}
                   </p>
                 </div>
@@ -346,7 +325,7 @@ const Chatbot: React.FC = () => {
                 type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="Close chat"
-                className="w-9 h-9 flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/10 transition-colors rounded-full shrink-0"
+                className="w-9 h-9 flex items-center justify-center text-slate-700 hover:text-slate-950 hover:bg-slate-300/60 dark:text-zinc-300 dark:hover:text-white dark:hover:bg-white/10 transition-colors rounded-full shrink-0"
               >
                 <X size={18} />
               </button>
@@ -401,7 +380,7 @@ const Chatbot: React.FC = () => {
                         type="button"
                         key={idx}
                         onClick={() => void handleSend(prompt)}
-                        className="text-xs bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 dark:bg-zinc-800/90 dark:hover:bg-zinc-700 dark:border-white/10 dark:text-zinc-200 py-2 px-3 rounded-full transition-colors text-left"
+                        className="text-xs sm:text-[13px] font-medium bg-slate-100 hover:bg-slate-200 border border-slate-300/80 text-slate-900 dark:bg-zinc-800/90 dark:hover:bg-zinc-700 dark:border-white/10 dark:text-zinc-100 py-2 px-3.5 rounded-full transition-colors text-left"
                       >
                         {prompt}
                       </button>
@@ -452,7 +431,6 @@ const Chatbot: React.FC = () => {
             <div className="p-3 border-t border-slate-400/25 dark:border-white/10 bg-[#d8dee8]/85 dark:bg-zinc-900/60 shrink-0">
               <form onSubmit={handleSubmit} className="flex gap-2 relative items-center">
                 <input
-                  ref={chatInputRef}
                   type="text"
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
@@ -474,22 +452,29 @@ const Chatbot: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* Floating Toggle Button */}
-      <motion.button
-        ref={chatToggleRef}
-        type="button"
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.94 }}
-        onClick={() => setIsOpen((prev) => !prev)}
-        aria-label={isOpen ? 'Close Nugzari chat' : 'Open Nugzari chat'}
-        aria-expanded={isOpen}
-        className="group relative w-14 h-14 sm:w-16 sm:h-16 bg-slate-900 text-white dark:bg-white dark:text-black rounded-full shadow-xl dark:shadow-[0_0_28px_rgba(255,255,255,0.2)] flex items-center justify-center z-50 overflow-hidden"
-      >
-        <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-secondary/20 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
-        <span className="relative">
-          {isOpen ? <X size={26} /> : <MessageSquare size={26} />}
+      {/* Subtle Floating Toggle Button with Instant Tooltip */}
+      <div className="relative group flex items-center">
+        <span
+          id="nugzari-chat-tooltip"
+          role="tooltip"
+          className="pointer-events-none mr-3 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white dark:bg-zinc-100 dark:text-slate-900 text-xs font-medium whitespace-nowrap shadow-lg opacity-0 translate-x-1 transition-[opacity,transform] duration-150 group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:opacity-100 group-focus-within:translate-x-0 hidden sm:block"
+        >
+          {isOpen ? t.chat.closeTooltip : t.chat.openTooltip}
         </span>
-      </motion.button>
+        <motion.button
+          type="button"
+          whileHover={{ scale: 1.04 }}
+          whileTap={{ scale: 0.94 }}
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-label={isOpen ? t.chat.closeTooltip : t.chat.openTooltip}
+          aria-describedby="nugzari-chat-tooltip"
+          aria-expanded={isOpen}
+          title={isOpen ? t.chat.closeTooltip : t.chat.openTooltip}
+          className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#dce1ea]/90 hover:bg-[#d2d8e3] text-slate-900 dark:bg-zinc-900/90 dark:hover:bg-zinc-800 dark:text-zinc-100 sm:backdrop-blur-md border border-slate-400/35 dark:border-white/12 shadow-lg shadow-slate-900/15 dark:shadow-black/55 flex items-center justify-center transition-colors z-50"
+        >
+          {isOpen ? <X size={18} className="sm:w-5 sm:h-5" /> : <MessageSquare size={18} className="sm:w-5 sm:h-5" />}
+        </motion.button>
+      </div>
     </div>
   );
 };

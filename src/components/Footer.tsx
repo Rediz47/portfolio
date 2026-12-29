@@ -9,7 +9,7 @@ const Footer: React.FC = () => {
   const { t } = useLanguage();
 
   return (
-    <footer className="relative w-full py-8 sm:py-10 px-4 sm:px-6 bg-[#cfd6e2]/65 dark:bg-black/90 transition-colors overflow-hidden">
+    <footer className="relative w-full pt-8 pb-[max(5rem,calc(env(safe-area-inset-bottom)+4.5rem))] sm:py-10 px-4 sm:px-6 bg-[#cfd6e2]/65 dark:bg-black/90 transition-colors overflow-hidden">
       <DividerDraw className="absolute top-0 inset-x-0" origin="center" />
       <motion.div
         initial={{ opacity: 0, y: 22 }}
@@ -20,7 +20,7 @@ const Footer: React.FC = () => {
       >
         <div className="text-center sm:text-left">
           <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-1.5 uppercase tracking-tight">
-            Luka
+            LP
           </h3>
           <p className="text-slate-500 dark:text-zinc-500 text-xs sm:text-sm leading-relaxed">
             © {new Date().getFullYear()} Luka's Portfolio. <br className="hidden sm:block" />

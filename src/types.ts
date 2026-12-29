@@ -11,4 +11,7 @@ export interface ChatMessage {
 
 export interface Project extends ProjectMeta {
   image: string;
+  video?: string;
+  videoAlpha?: string;
+  videoPoster?: string;
 }

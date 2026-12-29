@@ -20,6 +20,9 @@ export const generateAIResponse = async (
       text: msg.text.trim(),
     }));
 
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 28000);
+
   try {
     const response = await fetch('/api/chat', {
       method: 'POST',
@@ -28,6 +31,7 @@ export const generateAIResponse = async (
         message: userMessage,
         history: cleanHistory,
       }),
+      signal: controller.signal,
     });
 
     const data = (await response.json().catch(() => ({}))) as {
@@ -47,14 +51,18 @@ export const generateAIResponse = async (
     }
 
     return { ok: true, reply: data.reply };
-  } catch {
+  } catch (err) {
+    const isTimeout = err instanceof Error && err.name === 'AbortError';
     return {
       ok: false,
-      error:
-        'Could not reach the server. Please check your connection or email Luka directly at ' +
-        PROFILE.email +
-        '.',
+      error: isTimeout
+        ? 'The assistant took too long to respond. Try again or use the quick buttons below.'
+        : 'Could not reach the server. Please check your connection or email Luka directly at ' +
+          PROFILE.email +
+          '.',
     };
+  } finally {
+    window.clearTimeout(timeoutId);
   }
 };
 

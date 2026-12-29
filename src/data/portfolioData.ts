@@ -21,10 +21,12 @@ export interface ProjectMeta {
   overview: string;
   challenge: string;
   solution: string;
+  outcomes: string[];
   highlights: string[];
   tech: string[];
   imageKey: 'carShowcase' | 'shuzebi' | 'panel' | 'visagex';
   liveUrl?: string;
+  repoUrl?: string;
   githubUrl: string;
   githubLabel: string;
 }
@@ -54,19 +56,19 @@ export const PROFILE = {
   },
   role: 'Frontend Developer & UI/UX Specialist',
   location: 'Tbilisi, Georgia',
-  availability: 'Open for freelance projects & junior opportunities',
+  availability: 'Open to freelance and junior jobs.',
   email: 'lukaprogramming00@gmail.com',
   githubUrl: 'https://github.com/Rediz47',
   githubHandle: 'github.com/Rediz47',
   linkedinUrl: 'https://www.linkedin.com/in/luka-chokheli-330380373/',
   linkedinHandle: 'linkedin.com/in/luka-chokheli-330380373',
   get bio(): string {
-    return `${getCurrentAge()}-year-old self-taught frontend developer based in Tbilisi, Georgia. Started coding at 14 and now builds responsive React, TypeScript, and interactive 3D/e-commerce web applications.`;
+    return `Self-taught frontend developer, ${getCurrentAge()}, based in Tbilisi. I focus on fast React apps, clean UI, and real shipping work.`;
   },
   get storyParagraphs(): string[] {
     return [
-      'I started coding at 14 out of sheer curiosity. What began as experimenting with small HTML, CSS, and JavaScript projects quickly grew into a passion for building polished, interactive web experiences.',
-      `Now, at ${getCurrentAge()}, I build responsive web applications with React, TypeScript, Tailwind CSS, and Framer Motion. I focus on making interfaces feel intuitive, fast, and visually sharp on every screen size.`,
+      `Self-taught frontend developer, ${getCurrentAge()}, based in Tbilisi.`,
+      'I focus on fast React apps, clean UI, and real shipping work.',
     ];
   },
 };
@@ -74,33 +76,30 @@ export const PROFILE = {
 export const SKILLS: SkillItem[] = [
   { name: 'React', level: 'Proficient', category: 'Frontend' },
   { name: 'TypeScript', level: 'Proficient', category: 'Language' },
-  { name: 'Tailwind CSS', level: 'Intermediate', category: 'Styling' },
-  { name: 'Framer Motion', level: 'Intermediate', category: 'Animation' },
+  { name: 'Tailwind', level: 'Intermediate', category: 'Styling' },
+  { name: 'Motion', level: 'Intermediate', category: 'Animation' },
+  { name: 'Three.js', level: 'Learning', category: '3D & WebGL' },
   { name: 'Node.js', level: 'Learning', category: 'Backend' },
-  { name: 'Three.js / R3F', level: 'Learning', category: '3D & WebGL' },
 ];
 
 export const TIMELINE: TimelineItem[] = [
   {
     year: '2024',
     age: 'Age 14',
-    title: 'Started Coding',
-    description:
-      'Picked up HTML, CSS, and JavaScript out of curiosity and shipped my first small web pages and UI experiments.',
+    title: 'First code',
+    description: '2024: first code',
   },
   {
     year: '2025',
     age: 'Age 15',
-    title: 'React, TypeScript & 3D Web',
-    description:
-      'Moved into React and TypeScript, learned component architecture, and built the interactive 3D Car Showcase with Three.js.',
+    title: 'React and 3D Car',
+    description: '2025: React and 3D Car',
   },
   {
     year: '2026',
-    age: 'Age 16',
-    title: 'E-Commerce & Admin Systems',
-    description:
-      'Built Shuzebi and Shuzebi Admin — combining smooth Framer Motion transitions, multi-language UX, and analytics views.',
+    age: 'Age 17',
+    title: 'Shuzebi, Admin, Visage X',
+    description: '2026: Shuzebi, Admin, Visage X',
   },
 ];
 
@@ -110,15 +109,19 @@ export const PROJECTS_DATA: ProjectMeta[] = [
     slug: '3d-car-showcase',
     title: '3D Car Showcase',
     year: '2025',
-    role: 'Frontend & 3D Developer',
-    description:
-      'Interactive 3D car portfolio featuring real-time color customization, auto-rotation, headlights toggle, and animated doors.',
+    role: 'Interactive 3D',
+    description: 'Interactive 3D car showroom.',
     overview:
       'An interactive browser-based 3D showroom allowing visitors to inspect a vehicle from every angle with real-time paint customization and animated mechanical controls.',
     challenge:
-      'Rendering a detailed 3D scene smoothly across both desktop GPUs and mobile devices without sluggish controls or cluttered UI.',
+      'Rendering a detailed 3D scene smoothly across desktop and mobile without sluggish controls or cluttered UI.',
     solution:
-      'Built responsive React Three Fiber camera controls, lightweight state-driven toggles for doors and headlights, and an unobtrusive HUD that keeps focus on the car.',
+      'Built responsive React Three Fiber camera controls, lightweight state-driven toggles for doors and headlights, and a minimal HUD focused on the car.',
+    outcomes: [
+      'Live 3D paint switcher & orbit camera',
+      'Animated doors and headlight toggles',
+      'Desktop and mobile tuned WebGL layout',
+    ],
     highlights: [
       'Real-time car paint color switcher',
       'Smooth auto-rotation and orbit camera controls',
@@ -128,112 +131,117 @@ export const PROJECTS_DATA: ProjectMeta[] = [
     tech: ['React', 'Three.js', 'TypeScript'],
     imageKey: 'carShowcase',
     liveUrl: 'https://3d-car-web.netlify.app/',
-    githubUrl: 'https://github.com/Rediz47/carsb',
-    githubLabel: 'Source Code',
+    githubUrl: 'https://github.com/Rediz47',
+    githubLabel: 'GitHub profile',
   },
   {
     id: 2,
     slug: 'shuzebi',
     title: 'Shuzebi',
     year: '2026',
-    role: 'Frontend Developer & UI Designer',
-    description:
-      'A high-end e-commerce experience for premium sneakers featuring advanced animations, multi-language support, and modern UI.',
+    role: 'E-commerce',
+    description: 'Bilingual sneaker storefront.',
     overview:
       'Shuzebi is a modern sneaker storefront crafted for smooth browsing, expressive product presentation, and fast checkout flows across multiple languages.',
     challenge:
-      'Delivering rich motion choreography and multi-language content while keeping page scrolling crisp and mobile navigation effortless.',
+      'Delivering rich motion and multi-language content while keeping scrolling crisp and mobile navigation effortless.',
     solution:
       'Combined React, TypeScript, Framer Motion, and Lenis smooth scrolling with modular product cards and clean responsive breakpoints.',
+    outcomes: [
+      'Instant EN / KA storefront language toggle',
+      'Smooth scroll and responsive product views',
+      'Deployed live on Netlify',
+    ],
     highlights: [
       'Smooth scroll and choreographed Framer Motion transitions',
       'Multi-language storefront support',
       'Modern sneaker catalog and responsive product views',
       'Clean typography and dark luxury aesthetic',
     ],
-    tech: ['React', 'TypeScript', 'Framer Motion', 'Lenis'],
+    tech: ['React', 'TypeScript', 'Motion'],
     imageKey: 'shuzebi',
     liveUrl: 'https://shuzebi.netlify.app/',
-    githubUrl: 'https://github.com/Rediz47/SHUZEBI',
-    githubLabel: 'Source Code',
+    githubUrl: 'https://github.com/Rediz47',
+    githubLabel: 'GitHub profile',
   },
   {
     id: 3,
     slug: 'shuzebi-admin',
     title: 'Shuzebi Admin',
     year: '2026',
-    role: 'Frontend Developer',
-    description:
-      'A Shopify-style admin dashboard for a sneaker e-commerce brand featuring smooth animations, minimal design, and real-time management views.',
+    role: 'Admin Panel',
+    description: 'Live orders & sales dashboard.',
     overview:
       'The companion operations dashboard built for Shuzebi, giving store owners a clean interface to monitor performance charts, orders, and inventory.',
     challenge:
-      'Presenting data-heavy e-commerce metrics and management controls in a way that stays calm, scannable, and responsive on smaller screens.',
+      'Presenting data-heavy e-commerce metrics and controls calmly so the dashboard stays scannable on smaller screens.',
     solution:
-      'Structured modular dashboard widgets with Recharts visualizations, crisp Lucide iconography, and type-safe React state management.',
+      'Structured modular dashboard widgets with Recharts visualizations, crisp Lucide icons, and type-safe React state.',
+    outcomes: [
+      'Interactive Recharts sales & order charts',
+      'Responsive sidebar and inventory views',
+      'Type-safe React dashboard state',
+    ],
     highlights: [
       'Shopify-inspired clean admin interface',
       'Interactive analytics charts powered by Recharts',
       'Fast inventory and order overview workflows',
       'Responsive sidebar and adaptive grid cards',
     ],
-    tech: ['React', 'TypeScript', 'Recharts', 'Lucide'],
+    tech: ['React', 'TypeScript', 'Recharts'],
     imageKey: 'panel',
     liveUrl: 'https://shuzebiadmin.netlify.app/',
-    githubUrl: 'https://github.com/Rediz47/shuzebi-admin',
-    githubLabel: 'Source Code',
+    githubUrl: 'https://github.com/Rediz47',
+    githubLabel: 'GitHub profile',
   },
   {
     id: 4,
     slug: 'visagex',
     title: 'Visage X',
     year: '2026',
-    role: 'Frontend Developer & UI Designer',
-    description:
-      'AI-powered face analysis web app decoding 468 facial landmarks to score proportions, symmetry, and structural harmony from 1–10.',
+    role: 'AI Web App',
+    description: 'AI face landmark scanner.',
     overview:
-      'Visage X is a sleek dark-mode AI face analysis interface built around neural landmark scanning, combining futuristic visual feedback with clear precision and symmetry metrics.',
+      'Visage X is a dark-mode AI face analysis interface built around neural landmark scanning, combining clear visual feedback with precision and symmetry metrics.',
     challenge:
-      'Presenting AI facial analysis metrics, scan feedback, and pricing/methodology flows in a trustworthy, calm, high-contrast interface without visual clutter.',
+      'Presenting AI facial analysis metrics, scan feedback, and pricing flows in a calm, high-contrast interface without clutter.',
     solution:
-      'Designed a violet-to-cyan dark aesthetic with an interactive portrait scan frame, floating precision and symmetry badges, theme toggle, and clean multi-section navigation.',
+      'Designed a violet-to-cyan dark aesthetic with an interactive portrait scan frame, floating symmetry readouts, theme toggle, and clear sections.',
+    outcomes: [
+      '468-point facial harmony scoring UI (1–10)',
+      'Interactive scan frame with symmetry readouts',
+      'Light and dark themes with live pricing flow',
+    ],
     highlights: [
       'AI-powered 468 facial landmark harmony scoring (1–10)',
       'Animated portrait scan frame with precision and symmetry readouts',
       'Dark futuristic UI with violet-to-cyan accents and theme switch',
       'Structured analyzer, methodology, pricing, and hub views',
     ],
-    tech: ['React', 'TypeScript', 'Tailwind CSS', 'Framer Motion'],
+    tech: ['React', 'TypeScript', 'AI UI'],
     imageKey: 'visagex',
     liveUrl: 'https://visagex.online/',
-    githubUrl: 'https://github.com/Rediz47/VisageX',
-    githubLabel: 'Source Code',
+    githubUrl: 'https://github.com/Rediz47',
+    githubLabel: 'GitHub profile',
   },
 ];
-
-const escapeHtml = (value: string): string =>
-  value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
 
 export const buildResumeHtml = (): string => {
   const skillsRows = SKILLS.map(
     (s) =>
-      `<li><strong>${escapeHtml(s.name)}</strong> — ${escapeHtml(s.level)} (${escapeHtml(s.category)})</li>`
+      `<li><strong>${s.name}</strong> — ${s.level} (${s.category})</li>`
   ).join('\n');
 
   const projectsHtml = PROJECTS_DATA.map(
     (p) => `
       <div class="item">
         <div class="item-head">
-          <h3>${escapeHtml(p.title)}</h3>
-          <span>${escapeHtml(p.year)} · ${escapeHtml(p.role)}</span>
+          <h3>${p.title}</h3>
+          <span>${p.year} · ${p.role}</span>
         </div>
-        <p>${escapeHtml(p.overview)}</p>
-        <p class="meta">Tech: ${escapeHtml(p.tech.join(', '))}${p.liveUrl ? ` · <a href="${escapeHtml(p.liveUrl)}">Live Demo</a>` : ''}</p>
+        <p>${p.overview}</p>
+        <p class="meta">Outcomes: ${p.outcomes.join(' · ')}</p>
+        <p class="meta">Tech: ${p.tech.join(', ')}${p.liveUrl ? ` · <a href="${p.liveUrl}">Live Demo</a>` : ''}${p.repoUrl ? ` · <a href="${p.repoUrl}">Source</a>` : ''}</p>
       </div>`
   ).join('\n');
 
@@ -241,10 +249,10 @@ export const buildResumeHtml = (): string => {
     (t) => `
       <div class="item">
         <div class="item-head">
-          <h3>${escapeHtml(t.title)}</h3>
-          <span>${escapeHtml(t.year)} (${escapeHtml(t.age)})</span>
+          <h3>${t.title}</h3>
+          <span>${t.year} (${t.age})</span>
         </div>
-        <p>${escapeHtml(t.description)}</p>
+        <p>${t.description}</p>
       </div>`
   ).join('\n');
 
@@ -253,7 +261,7 @@ export const buildResumeHtml = (): string => {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escapeHtml(PROFILE.name)} — CV</title>
+  <title>${PROFILE.name} — CV</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -272,7 +280,7 @@ export const buildResumeHtml = (): string => {
     .contact a { color: #4f46e5; text-decoration: none; }
     section { margin-bottom: 24px; }
     h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: #4f46e5; margin: 0 0 10px; }
-    .item { margin-bottom: 14px; break-inside: avoid; }
+    .item { margin-bottom: 14px; }
     .item-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
     .item-head h3 { margin: 0; font-size: 15px; }
     .item-head span { font-size: 12px; color: #6b7280; }
@@ -280,28 +288,24 @@ export const buildResumeHtml = (): string => {
     .meta { font-size: 12px; color: #6b7280; }
     .meta a { color: #4f46e5; text-decoration: none; }
     ul.skills { columns: 2; padding-left: 18px; margin: 0; font-size: 14px; }
-    @page { margin: 14mm; }
     @media (max-width: 560px) { ul.skills { columns: 1; } }
-    @media print {
-      body { padding: 0; max-width: none; }
-      a { color: #4f46e5 !important; }
-    }
+    @media print { body { padding: 18px; } }
   </style>
 </head>
 <body>
   <header>
-    <h1>${escapeHtml(PROFILE.name)}</h1>
-    <p class="subtitle">${escapeHtml(PROFILE.role)} · ${escapeHtml(PROFILE.location)}</p>
+    <h1>${PROFILE.name}</h1>
+    <p class="subtitle">${PROFILE.role} · ${PROFILE.location}</p>
     <div class="contact">
-      <a href="mailto:${escapeHtml(PROFILE.email)}">${escapeHtml(PROFILE.email)}</a>
-      <a href="${escapeHtml(PROFILE.githubUrl)}">${escapeHtml(PROFILE.githubHandle)}</a>
-      <a href="${escapeHtml(PROFILE.linkedinUrl)}">${escapeHtml(PROFILE.linkedinHandle)}</a>
+      <a href="mailto:${PROFILE.email}">${PROFILE.email}</a>
+      <a href="${PROFILE.githubUrl}">${PROFILE.githubHandle}</a>
+      <a href="${PROFILE.linkedinUrl}">${PROFILE.linkedinHandle}</a>
     </div>
   </header>
 
   <section>
     <h2>Profile</h2>
-    <p>${escapeHtml(PROFILE.bio)}</p>
+    <p>${PROFILE.bio}</p>
   </section>
 
   <section>
@@ -355,6 +359,6 @@ ${TIMELINE.map((t) => `- ${t.year} (${t.age}) — ${t.title}: ${t.description}`)
 PROJECTS:
 ${PROJECTS_DATA.map(
   (p) =>
-    `- ${p.title} (${p.year}, ${p.role}): ${p.overview} Highlights: ${p.highlights.join('; ')}. Tech: ${p.tech.join(', ')}.${p.liveUrl ? ` Live Demo: ${p.liveUrl}` : ''}`
+    `- ${p.title} (${p.year}, ${p.role}): ${p.overview} Outcomes: ${p.outcomes.join('; ')}. Highlights: ${p.highlights.join('; ')}. Tech: ${p.tech.join(', ')}.${p.liveUrl ? ` Live Demo: ${p.liveUrl}` : ''}${p.repoUrl ? ` Source: ${p.repoUrl}` : ''}`
 ).join('\n')}
 `;

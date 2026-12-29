@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { motion, useInView, useScroll, useSpring, useTransform } from 'framer-motion';
 
 const EASE_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -10,25 +10,33 @@ interface RevealLineProps {
 }
 
 /**
- * Slides typography up from behind a mask with a subtle editorial skew settle.
+ * Slides typography up from behind a mask with a subtle editorial settle.
+ * Measures intersection on the outer unclipped mask frame so Chromium never reports 0px clip intersection.
  */
 export const RevealLine: React.FC<RevealLineProps> = ({
   children,
   delay = 0,
   className = '',
-}) => (
-  <span className={`block overflow-hidden pt-[0.14em] -mt-[0.14em] pb-[0.3em] -mb-[0.3em] ${className}`}>
-    <motion.span
-      className="block"
-      initial={{ y: '135%', opacity: 0 }}
-      whileInView={{ y: '0%', opacity: 1 }}
-      viewport={{ once: true, amount: 'some' }}
-      transition={{ duration: 0.65, delay, ease: EASE_EXPO }}
+}) => {
+  const maskRef = useRef<HTMLSpanElement | null>(null);
+  const isInView = useInView(maskRef, { once: true, amount: 'some' });
+
+  return (
+    <span
+      ref={maskRef}
+      className={`block overflow-hidden pt-[0.14em] -mt-[0.14em] pb-[0.3em] -mb-[0.3em] ${className}`}
     >
-      {children}
-    </motion.span>
-  </span>
-);
+      <motion.span
+        className="block will-change-transform"
+        initial={{ y: '115%', opacity: 0 }}
+        animate={isInView ? { y: '0%', opacity: 1 } : { y: '115%', opacity: 0 }}
+        transition={{ duration: 0.65, delay, ease: EASE_EXPO }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+};
 
 interface DividerDrawProps {
   className?: string;

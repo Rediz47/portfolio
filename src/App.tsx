@@ -1,54 +1,64 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { ThemeProvider } from './context/ThemeContext';
 import { LanguageProvider } from './context/LanguageContext';
 import Navbar from './components/Navbar';
 import Home from './components/Home';
-import About from './components/About';
-import Projects from './components/Projects';
 import Footer from './components/Footer';
 import Chatbot from './components/Chatbot';
-import ContactSection from './components/ContactSection';
 import SmoothScroll from './components/SmoothScroll';
 import ScrollProgress from './components/ScrollProgress';
 import { preloadPortfolioImages } from './utils/projectImages';
 
-const pageTransition = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1 },
-  exit: { opacity: 0, y: -6 },
-  transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] as const },
-};
+const HashScroll: React.FC = () => {
+  const { hash } = useLocation();
 
-const AnimatedRoutes: React.FC = () => {
-  const location = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    const id = hash.slice(1);
+    const timer = window.setTimeout(() => {
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [hash]);
 
-  return (
-    <AnimatePresence mode="wait">
-      <motion.div key={location.pathname} {...pageTransition}>
-        <Routes location={location}>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/projects" element={<Projects />} />
-          <Route
-            path="/contact"
-            element={
-              <div className="min-h-[100svh] pt-24 sm:pt-28">
-                <ContactSection id="contact-page" compact />
-              </div>
-            }
-          />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </motion.div>
-    </AnimatePresence>
-  );
+  return null;
 };
 
 function App() {
   useEffect(() => {
     preloadPortfolioImages();
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const origin = window.location.origin;
+    const canonicalUrl = `${origin}${window.location.pathname}`;
+    const ogImageUrl = `${origin}/assets/og-preview.jpg`;
+
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical) canonical.href = canonicalUrl;
+
+    const setMeta = (selector: string, content: string) => {
+      let el = document.querySelector<HTMLMetaElement>(selector);
+      if (!el) {
+        el = document.createElement('meta');
+        const propMatch = selector.match(/property="([^"]+)"/);
+        const nameMatch = selector.match(/name="([^"]+)"/);
+        if (propMatch) el.setAttribute('property', propMatch[1]);
+        if (nameMatch) el.setAttribute('name', nameMatch[1]);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', content);
+    };
+
+    setMeta('meta[property="og:url"]', canonicalUrl);
+    setMeta('meta[property="og:image"]', ogImageUrl);
+    setMeta('meta[name="twitter:image"]', ogImageUrl);
   }, []);
 
   return (
@@ -58,11 +68,12 @@ function App() {
           <Router>
             <SmoothScroll />
             <ScrollProgress />
+            <HashScroll />
             <div className="min-h-[100svh] bg-background text-slate-900 dark:text-white relative overflow-x-clip flex flex-col transition-colors duration-200">
-              {/* Zero-blur GPU ambient radial gradients */}
+              {/* Static ambient radial gradients (compositor-friendly) */}
               <div className="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
                 <div
-                  className="absolute w-[340px] h-[340px] sm:w-[540px] sm:h-[540px] rounded-full opacity-55 dark:opacity-75 animate-blob"
+                  className="absolute w-[340px] h-[340px] sm:w-[540px] sm:h-[540px] rounded-full opacity-55 dark:opacity-75"
                   style={{
                     top: '4%',
                     left: '2%',
@@ -71,7 +82,7 @@ function App() {
                   }}
                 />
                 <div
-                  className="absolute w-[340px] h-[340px] sm:w-[540px] sm:h-[540px] rounded-full opacity-55 dark:opacity-70 animate-blob animation-delay-2000"
+                  className="absolute w-[340px] h-[340px] sm:w-[540px] sm:h-[540px] rounded-full opacity-55 dark:opacity-70"
                   style={{
                     top: '42%',
                     right: '2%',
@@ -81,16 +92,20 @@ function App() {
                 />
               </div>
 
-              {/* Content */}
-              <div className="relative z-10 flex flex-col flex-1">
-                <Navbar />
+              <Navbar />
+              <div className="relative flex flex-col flex-1">
                 <main className="flex-1">
-                  <AnimatedRoutes />
+                  <Routes>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/projects" element={<Navigate to="/#work" replace />} />
+                    <Route path="/about" element={<Navigate to="/#about" replace />} />
+                    <Route path="/contact" element={<Navigate to="/#contact" replace />} />
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </Routes>
                 </main>
                 <Footer />
               </div>
 
-              {/* AI Chatbot */}
               <Chatbot />
             </div>
           </Router>

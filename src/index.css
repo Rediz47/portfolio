@@ -1,28 +1,60 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter', 'Noto Sans Georgian', sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', 'Noto Sans Georgian', sans-serif;
+  --color-background: var(--bg);
+  --color-surface: var(--surface);
+  --color-primary: #6366f1;
+  --color-secondary: #a855f7;
+  --animate-blob: blob 12s ease-in-out infinite;
+  --animate-marquee: marquee 28s linear infinite;
+  --animate-reverse-marquee: marquee 28s linear infinite reverse;
+
+  @keyframes blob {
+    0%, 100% {
+      transform: translate3d(0px, 0px, 0px) scale(1);
+    }
+    33% {
+      transform: translate3d(30px, -40px, 0px) scale(1.08);
+    }
+    66% {
+      transform: translate3d(-20px, 20px, 0px) scale(0.94);
+    }
+  }
+
+  @keyframes marquee {
+    0% {
+      transform: translate3d(0%, 0, 0);
+    }
+    100% {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+}
+
+:root {
+  --bg: #cfd5df;
+  --surface: #dce1ea;
+  --ink: #0f172a;
+  --muted: #3c4a60;
+  --scrollbar-track: #c4cbd8;
+  --scrollbar-thumb: #8f9bb0;
+  --scrollbar-thumb-hover: #717f96;
+}
+
+html.dark {
+  --bg: #0a0a0a;
+  --surface: #121212;
+  --ink: #ffffff;
+  --muted: #a1a1aa;
+  --scrollbar-track: #0a0a0a;
+  --scrollbar-thumb: #333333;
+  --scrollbar-thumb-hover: #555555;
+}
 
 @layer base {
-  :root {
-    --bg: #cfd5df;
-    --surface: #dce1ea;
-    --ink: #0f172a;
-    --muted: #3c4a60;
-    --scrollbar-track: #c4cbd8;
-    --scrollbar-thumb: #8f9bb0;
-    --scrollbar-thumb-hover: #717f96;
-  }
-
-  html.dark {
-    --bg: #0a0a0a;
-    --surface: #121212;
-    --ink: #ffffff;
-    --muted: #a1a1aa;
-    --scrollbar-track: #0a0a0a;
-    --scrollbar-thumb: #333333;
-    --scrollbar-thumb-hover: #555555;
-  }
-
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -36,9 +68,17 @@
     color: var(--ink);
     overflow-x: clip;
     min-height: 100svh;
+    -webkit-tap-highlight-color: transparent;
     transition:
       background-color 620ms cubic-bezier(0.32, 0.72, 0, 1),
       color 620ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  a,
+  button,
+  [role='button'],
+  [role='tab'] {
+    touch-action: manipulation;
   }
 }
 
@@ -87,7 +127,6 @@ html.theme-transitioning *::after {
   animation: bounceSoft 1.7s ease-in-out infinite;
 }
 
-/* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -109,6 +148,41 @@ html.theme-transitioning *::after {
   writing-mode: vertical-rl;
 }
 
+.ai-stroke-a {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: clamp(1.4px, 0.03em, 2.5px) rgba(109, 40, 217, 0.92);
+}
+
+html.dark .ai-stroke-a {
+  -webkit-text-stroke: clamp(1.4px, 0.03em, 2.5px) rgba(196, 181, 253, 0.96);
+}
+
+.ai-stroke-i {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: clamp(1.4px, 0.03em, 2.5px) rgba(15, 118, 110, 0.92);
+}
+
+html.dark .ai-stroke-i {
+  -webkit-text-stroke: clamp(1.4px, 0.03em, 2.5px) rgba(153, 246, 228, 0.96);
+}
+
+@keyframes aiSilkDrift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.animate-ai-silk {
+  background-size: 220% 100%;
+  animation: aiSilkDrift 7s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -118,7 +192,8 @@ html.theme-transitioning *::after {
   .animate-marquee,
   .animate-bounce-soft,
   .animate-pulse,
-  .animate-spin {
+  .animate-spin,
+  .animate-ai-silk {
     animation: none !important;
   }
 }

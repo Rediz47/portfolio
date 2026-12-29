@@ -12,6 +12,20 @@ export const PROJECT_IMAGES: Record<Project['imageKey'], string> = {
   visagex: visagexImg,
 };
 
+// Lightweight silent video loops served from /public/videos/*.mp4
+// (3D Car Showcase falls back to its crisp static screenshot until a screen recording is added at /public/videos/car-showcase.mp4)
+export const PROJECT_VIDEOS: Partial<Record<Project['imageKey'], string>> = {
+  shuzebi: '/videos/shuzebi-duo.mp4',
+  panel: '/videos/panel.mp4',
+  visagex: '/videos/visagex.mp4',
+};
+
+export const PROJECT_ALPHA_VIDEOS: Partial<Record<Project['imageKey'], string>> = {};
+
+export const PROJECT_VIDEO_POSTERS: Partial<Record<Project['imageKey'], string>> = {
+  shuzebi: '/videos/shuzebi-duo-poster.webp',
+};
+
 export const CHATBOT_AVATAR = chatbotAvatarImg;
 
 // Retain references so decoded bitmaps stay warm in browser memory across route changes
@@ -23,7 +37,11 @@ export const preloadPortfolioImages = (): void => {
   didStartPreload = true;
 
   const startDecode = () => {
-    const urls = [...Object.values(PROJECT_IMAGES), CHATBOT_AVATAR];
+    const urls = [
+      ...Object.values(PROJECT_IMAGES),
+      ...Object.values(PROJECT_VIDEO_POSTERS).filter((v): v is string => Boolean(v)),
+      CHATBOT_AVATAR,
+    ];
     for (const url of urls) {
       const img = new Image();
       img.decoding = 'async';
